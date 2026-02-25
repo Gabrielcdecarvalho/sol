@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar SOL para Carteira</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .address-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px solid #ddd;
+        }
+        
+        .address-label {
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        button {
+            background: #512da8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 10px 0;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #673ab7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(103, 58, 183, 0.4);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+        
+        .network-selector {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .network-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin: 15px 0;
+            border: 1px solid #ffeeba;
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        .logo {
+            width: 100px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 397 311'%3E%3Cpath fill='%23512da8' d='M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-60.8 60.8c-2.4 2.4-5.7 3.8-9.2 3.8H8.4c-5.8 0-8.7-7-4.6-11.1l60.8-60.8zM25.2 140.8c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-60.8 60.8c-2.4 2.4-5.7 3.8-9.2 3.8H8.4c-5.8 0-8.7-7-4.6-11.1l21.4-60.8zM365.6 20.2c-2.4-2.4-5.7-3.8-9.2-3.8H39c-5.8 0-8.7 7-4.6 11.1l60.8 60.8c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-60.8-60.8z'/%3E%3C/svg%3E" alt="Solana Logo" class="logo">
+        
+        <h1>💰 Enviar SOL para Carteira</h1>
+        
+        <div class="address-box">
+            <div class="address-label">Endereço de destino:</div>
+            <div id="address">3PSxMsWeBD49KZnwVmRm2rdxhDyHz2PqAUdwny5FyUgQ</div>
+        </div>
+        
+        <div class="network-selector">
+            <label for="network">Rede:</label>
+            <select id="network" onchange="updateNetworkInfo()">
+                <option value="mainnet">🔴 Mainnet (SOL Real)</option>
+                <option value="devnet" selected>🟢 Devnet (SOL de Teste)</option>
+            </select>
+        </div>
+        
+        <div class="warning" id="networkWarning">
+            ⚠️ Modo de teste: Use SOL de teste (não é dinheiro real)
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <label for="amount" style="display: block; text-align: left; margin-bottom: 5px; font-weight: bold;">Quantidade (SOL):</label>
+            <input type="number" id="amount" value="0.01" min="0.001" step="0.001" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box;">
+        </div>
+        
+        <button id="sendButton" onclick="sendSOL()">
+            🚀 Enviar SOL Agora
+        </button>
+        
+        <div class="info-text">
+            ⚡ O Phantom Wallet será aberto para confirmar a transação
+        </div>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const DESTINATION_ADDRESS = "3PSxMsWeBD49KZnwVmRm2rdxhDyHz2PqAUdwny5FyUgQ";
+        
+        function updateNetworkInfo() {
+            const network = document.getElementById('network').value;
+            const warning = document.getElementById('networkWarning');
+            
+            if (network === 'mainnet') {
+                warning.innerHTML = '⚠️ ATENÇÃO: Você está na Mainnet (SOL Real)! Certifique-se de que quer enviar dinheiro real.';
+                warning.style.background = '#f8d7da';
+                warning.style.color = '#721c24';
+            } else {
+                warning.innerHTML = '⚠️ Modo de teste: Use SOL de teste (não é dinheiro real)';
+                warning.style.background = '#fff3cd';
+                warning.style.color = '#856404';
+            }
+        }
+        
+        async function sendSOL() {
+            const sendButton = document.getElementById('sendButton');
+            const statusDiv = document.getElementById('status');
+            const network = document.getElementById('network').value;
+            const amount = document.getElementById('amount').value;
+            
+            // Validar quantidade
+            if (!amount || amount <= 0) {
+                showStatus('error', 'Por favor, insira uma quantidade válida');
+                return;
+            }
+            
+            sendButton.disabled = true;
+            showStatus('info', 'Verificando conexão com Phantom Wallet...');
+            
+            try {
+                // Verificar se Phantom está instalado
+                if (!window.solana || !window.solana.isPhantom) {
+                    showStatus('error', 'Phantom Wallet não encontrada! Instale em https://phantom.app');
+                    
+                    // Criar link para instalação
+                    const installLink = document.createElement('a');
+                    installLink.href = 'https://phantom.app/download';
+                    installLink.target = '_blank';
+                    installLink.style.display = 'block';
+                    installLink.style.marginTop = '10px';
+                    installLink.innerHTML = '📲 Instalar Phantom Wallet';
+                    statusDiv.appendChild(installLink);
+                    
+                    sendButton.disabled = false;
+                    return;
+                }
+                
+                // Conectar à Phantom
+                showStatus('info', 'Conectando à Phantom Wallet...');
+                
+                // Forçar conexão se não estiver conectado
+                if (!window.solana.isConnected) {
+                    await window.solana.connect();
+                }
+                
+                // Obter a conta do usuário
+                const provider = window.solana;
+                const fromAddress = provider.publicKey.toString();
+                
+                showStatus('info', `Conectado: ${fromAddress.substring(0, 4)}...${fromAddress.substring(fromAddress.length - 4)}`);
+                
+                // Definir RPC baseado na rede selecionada
+                const connection = new solanaWeb3.Connection(
+                    network === 'mainnet' 
+                        ? 'https://api.mainnet-beta.solana.com' 
+                        : 'https://api.devnet.solana.com'
+                );
+                
+                // Verificar saldo
+                showStatus('info', 'Verificando saldo...');
+                const balance = await connection.getBalance(provider.publicKey);
+                const balanceInSOL = balance / 1000000000;
+                
+                if (balanceInSOL < amount) {
+                    showStatus('error', `Saldo insuficiente! Você tem ${balanceInSOL.toFixed(4)} SOL, precisa de ${amount} SOL`);
+                    
+                    if (network === 'devnet') {
+                        const airdropLink = document.createElement('a');
+                        airdropLink.href = 'https://solfaucet.com';
+                        airdropLink.target = '_blank';
+                        airdropLink.style.display = 'block';
+                        airdropLink.style.marginTop = '10px';
+                        airdropLink.innerHTML = '💰 Pegar SOL de teste (faucet)';
+                        statusDiv.appendChild(airdropLink);
+                    }
+                    
+                    sendButton.disabled = false;
+                    return;
+                }
+                
+                // Criar transação
+                showStatus('info', 'Preparando transação...');
+                
+                const toAddress = new solanaWeb3.PublicKey(DESTINATION_ADDRESS);
+                const amountLamports = amount * 1000000000; // Converter SOL para lamports
+                
+                const transaction = new solanaWeb3.Transaction().add(
+                    solanaWeb3.SystemProgram.transfer({
+                        fromPubkey: provider.publicKey,
+                        toPubkey: toAddress,
+                        lamports: amountLamports,
+                    })
+                );
+                
+                // Obter blockhash recente
+                const { blockhash } = await connection.getRecentBlockhash();
+                transaction.recentBlockhash = blockhash;
+                transaction.feePayer = provider.publicKey;
+                
+                // Assinar e enviar transação
+                showStatus('info', 'Aguardando confirmação no Phantom...');
+                
+                const signed = await provider.signTransaction(transaction);
+                const signature = await connection.sendRawTransaction(signed.serialize());
+                
+                showStatus('info', 'Transação enviada! Aguardando confirmação...');
+                
+                // Aguardar confirmação
+                await connection.confirmTransaction(signature);
+                
+                showStatus('success', 
+                    `✅ Sucesso! Enviado ${amount} SOL para ${DESTINATION_ADDRESS.substring(0, 8)}...<br>
+                    <strong>Transação:</strong> <a href="https://explorer.solana.com/tx/${signature}${network === 'devnet' ? '?cluster=devnet' : ''}" 
+                    target="_blank" style="color: #155724;">${signature.substring(0, 16)}...</a>`
+                );
+                
+            } catch (error) {
+                console.error('Erro:', error);
+                
+                if (error.message.includes('User rejected')) {
+                    showStatus('error', '❌ Transação cancelada no Phantom');
+                } else if (error.message.includes('insufficient lamports')) {
+                    showStatus('error', '❌ Saldo insuficiente para taxa de gas');
+                } else {
+                    showStatus('error', `❌ Erro: ${error.message.substring(0, 100)}`);
+                }
+            } finally {
+                sendButton.disabled = false;
+            }
+        }
+        
+        function showStatus(type, message) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.innerHTML = message;
+        }
+        
+        // Verificar se o Phantom está disponível ao carregar
+        window.addEventListener('load', () => {
+            if (window.solana && window.solana.isPhantom) {
+                console.log('✅ Phantom Wallet detectada');
+            } else {
+                console.log('❌ Phantom Wallet não detectada');
+            }
+            updateNetworkInfo();
+        });
+        
+        // Adicionar script do Solana Web3
+        const solanaWeb3Script = document.createElement('script');
+        solanaWeb3Script.src = 'https://unpkg.com/@solana/web3.js@latest/lib/index.iife.js';
+        document.head.appendChild(solanaWeb3Script);
+    </script>
+</body>
+</html>
